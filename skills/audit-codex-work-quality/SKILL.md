@@ -1,21 +1,32 @@
 ---
 name: audit-codex-work-quality
-description: 日次・夜間など期間を固定したCodex作業監査の明示依頼で、成果物品質とレビュー収束を実行証拠から分析し、観点別のSQLite履歴へ記録する。通常のcode review、単一taskの検証報告、引継ぎには使わない。
+description: 日次・夜間など、期間を指定したCodex作業監査を明示的に頼まれたときに使う。実際の成果と検証から、品質やレビューが収束した理由を調べ、観点ごとにSQLiteの履歴へ記録する。通常のコードレビュー、単一作業の検証報告や引継ぎには使わない。
 ---
 
 # Codex Work Quality Audit
 
-監査の単位はSessionや作業量ではなく、一つの目的に向かう論理変更である。依頼された問いに、最終成果物・維持契約・実施された検証・区間内の出来事から答える。回数・行数・作業時間を品質scoreにしない。usage・token・rate limitは明示依頼時だけ別軸で扱う。
+依頼者が、何がうまくいき、どの判断で手戻りが起きたかを成果物から確かめられるようにする。一つの目的に向かう変更を単位に、最終成果物、維持する契約、実施した検証、期間内の出来事から答える。Session数、行数、作業時間を品質の点数にしない。usage・token・rate limitは明示依頼があるときだけ別に扱う。
 
 ## 対象と履歴を先に決める
 
-開始・終了を一度だけoffsetなしの絶対local datetimeへ解決し、一つのtimezoneの半開区間 `[start, end)` と対応するUTCを示す。時刻の不足が結果を変えるときだけ確認し、暗黙に暦日や複数区間へ広げない。`end > start` とし、未来の開始、DSTで曖昧・存在しない時刻は受け付けない。既定の `Asia/Tokyo` 以外のIANA timezoneにはhostのtimezone dataが必要。収集時点が終了前なら `partial`、終了後なら `complete` の区間として扱う。
+依頼者と同じ区間を見て、過去に答えた同じ問いを重ねて調べない。
 
-[監査履歴の契約](references/audit-history.md)に従い、UTC区間・workspace scope・`focus_key`・具体的な `focus_question`・契約versionを同一性の基準にlookupし、観点ごとにclaimする。同義に見える問いを勝手にまとめない。`reuse`なら完了済み結果を使い、`busy`なら重複着手しない。`claimed`の観点だけを収集・分析し、長い作業ではheartbeatする。明示された再分析だけが強制再実行の対象である。
+- 開始・終了を一度だけ、オフセットなしの絶対ローカル日時にする。一つのtimezoneの半開区間 `[start, end)`（開始を含み、終了を含まない）と、対応するUTCを示す。
+- 時刻の不足が結論を変えるときだけ確認する。暗黙に暦日や複数区間に広げない。
+- `end > start` とし、未来の開始、DSTで曖昧・存在しない時刻は受け付けない。既定の `Asia/Tokyo` 以外のIANA timezoneにはhostのtimezone dataが必要。
+- 収集時点が終了前なら `partial`、終了後なら `complete` として扱う。
+- [監査履歴の契約](references/audit-history.md)に従い、UTC区間、workspace scope、`focus_key`、具体的な `focus_question`、契約versionでlookupし、観点ごとにclaimする。同義に見える問いを勝手にまとめない。
+- `reuse` なら完了済み結果を使い、`busy` なら重複着手しない。`claimed` の観点だけを収集・分析し、長い作業ではheartbeatする。
+- 強制の再実行は、再分析を明示された場合に限る。
 
 ## 収集範囲と読取境界
 
-SQLite CLI（`sqlite3 --version`）、対象のWithMate DB、Codexのsessionsを確認する。欠ければ別実装に切り替えず、開始済みclaimを `fail` で閉じる。WithMateは同一接続で `sqlite3 -readonly` と `PRAGMA query_only=ON` を使い、Memory tableを読まない。rolloutはread-onlyでstream処理し、repository・GitHubも読取専用とする。監査によるwriteは専用の履歴DBだけで、規約・PR・設定を変更しない。
+証拠が必要な範囲だけを読み、依頼者の元データや作業を変えない。
+
+- SQLite CLI（`sqlite3 --version`）、対象のWithMate DB、Codexのsessionsを確認する。欠けていれば別実装に切り替えず、開始済みclaimを `fail` で閉じる。
+- WithMate DBの同一接続で `sqlite3 -readonly` と `PRAGMA query_only=ON` を使う。Memory tableは読まない。
+- rolloutは読み取り専用でstream処理する。リポジトリ・GitHubも読み取り専用とする。
+- 監査結果を書き込む先は専用の履歴DBだけ。規約・PR・設定は変更しない。
 
 Skillの `scripts/collect_session_evidence.py` で、まずSession indexを取得する。例えばSkill directoryから:
 
@@ -32,14 +43,29 @@ python scripts/collect_session_evidence.py --start 2026-08-01T20:00 --end 2026-0
 
 ## 論理変更を検証する
 
-[品質rubric](references/quality-rubric.md)で、観測した成果、比例性、到達可能な異常系、指摘の妥当性を評価する。関連PRはSession内の明示URL／番号、同じrepositoryのexact commit OID、一意なhead branchに限って対応付け、repository・base/head・commitをread-backする。対応根拠とconfidenceを残し、時刻や話題の類似で補わない。認証済みのread-only queryで最終差分・review・check・merge等を必要な範囲で確認する。取得不能・対応不明なら残りの監査を続ける。PRを作らない成果はそれだけで未完了ではない。
+最終成果に対して、区間内のどの証拠が問いに答えるかを確かめる。
 
-区間内に発生したeventだけを観測として数える。区間外で原因をたどった資料は `causal context`、終了後のmerge・CI・revert等は `outcome context` として分ける。後から得た情報で当時の規約違反や事前に発見できたはずの欠落を作らない。
-
-結果を左右するfindingは、同じ不変条件・失敗の種類ごとにまとめる。実際の発見時点と当時の根拠で検出できた地点を分け、rubricの基準で競合仮説・反証・既存の防止策・成功例との差を比較する。改善案や実験は依頼された場合に限り、根拠のある因果関係に結び付ける。
+- [品質rubric](references/quality-rubric.md)で、観測した成果、変更規模が目的に見合うか、実際に起き得る異常系、指摘の妥当性を評価する。
+- 関連PRを結び付ける手掛かりは、Session内で明示されたURL・番号、同じリポジトリの正確なcommit OID、一意なhead branchに限る。
+- PRのリポジトリ・base/head・commitを読み戻し、対応の根拠と確信度を残す。時刻や話題が似ているだけでは結び付けない。
+- 認証済みの読み取り専用の照会を使い、最終差分・レビュー・チェック・mergeなどを必要な範囲で見る。取得や対応付けができなければ、残りの監査を進める。
+- PRを作らない成果を、それだけで未完了にしない。
+- 区間内のeventだけを観測として数える。区間外で原因をたどった資料は `causal context`、終了後のmerge・CI・revertなどは `outcome context` として分ける。
+- 後から得た情報で、当時の規約違反や事前に発見できたはずの欠落を作らない。
+- 結果に響く指摘は、同じ不変条件・失敗の種類ごとにまとめる。実際に見つかった時点と、当時の根拠で見つけられた地点を分ける。
+- rubricに従い、競合仮説・反証・既存の防止策・成功例との差を比較する。改善案や実験は依頼された場合に限り、根拠のある因果関係に結び付ける。
 
 ## 結果の確定
 
-最終報告前に、観点ごとのboundedな利用者向け要約を履歴契約どおりに `complete` し、完了できなかったclaimは `fail` で閉じる。専用CLIの型・件数・長さ検査では自由文の機密や引用は検出できない。生の記録・command・エラー・PR本文・絶対workspace pathを許可済みfieldに入れない。保存失敗時は分析結果と履歴未記録を分けて伝える。
+次回の監査で再利用する記録と、今回の依頼者に返す説明を分ける。
 
-報告は固定区間と結果を明らかにし、問いへの結論、成果物と根拠、確信度を変える不足を中心にする。履歴の構造化入力を報告の空欄として並べない。
+### 履歴DBに残す
+
+- 最終報告前に、観点ごとの短い利用者向け要約を[履歴契約](references/audit-history.md)の項目と上限に従って `complete` する。完了できなかったclaimは `fail` で閉じる。
+- 許可済みfieldにも、生の記録、commandや出力、エラー、PR・レビュー本文、絶対workspace pathを入れない。CLIの型・件数・長さの検査では、自由文の機密や転載は見つけられない。
+
+### 人に報告する
+
+- 固定区間と問いへの結論から書き、どの成果物や検証が根拠かを示す。確信度を変える不足は、どの結論に影響するかを伝える。
+- 履歴の入力項目を報告の空欄にしない。書き分けの例は[監査結果の伝え方](references/quality-rubric.md#8-監査結果の伝え方)を参照する。
+- 保存に失敗した場合は、分析結果と履歴に記録できなかったことを分けて伝える。次回、履歴からの再利用や重複防止ができないことも示す。
