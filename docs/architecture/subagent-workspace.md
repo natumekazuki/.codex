@@ -16,7 +16,7 @@ Git管理下の通常子にはreviewでも専用Worktreeを用い、並行作業
 
 1. WithMateでは対象repository・branchを `session.resolve_worktree` で解決する。利用可能な既存登録を優先し、返された配置先を使う。未設定なら配置に必要な不足だけ確認する。今回限りの指定は新規候補にだけ適用し、保存方針・既存登録を変更しない。SessionFolder・Crew Folderからpathを組み立てない。
 2. 配置候補は実体ではない。直接親が分岐元のbranch・commit、実体とbranch、他Sessionの占有、未コミット変更を確認して必要なGit操作を行う。同じbranchをforceで複数checkoutしない。既存領域の移設・削除・上書きは準備の範囲外。追加writeが要るなら専用の狭い範囲で通常の承認を求め、拒否を権限拡大で迂回しない。
-3. 子へ渡すのは利用可能と確かめたWorkspace。WithMateはGitの作成・統合を代行しない。実体・branch・占有が変わった事情がなければ確認結果を再利用できる。
+3. 子へ渡すのは利用可能と確かめたWorkspace。Worktreeの準備や子の作成で変更が自動統合されることはない。作業branchのmergeは[merge先別のPR経路と承認条件](../guides/development.md#withmateでのmerge)に従う。実体・branch・占有が変わった事情がなければ確認結果を再利用できる。
 
 ## 非Gitの作業領域
 
@@ -45,7 +45,7 @@ nativeの使用モデルは次の4つに限る。WithMateのcatalogや外部role
 
 必要な成果・判断・検証から直接選び、短さ・単価や下位modelの事前試行を条件にしない。起動時の実model・effortを確認する。未提供なら許可された親でできる範囲を進め、必須専門審査を親の自己評価で代用しない。
 
-汎用roleの権限は親から継承するが、履歴は継承させない（`fork_turns=none`）。親は目的・編集所有・必要な実path、SessionFolder、契約・完了条件・許可範囲を依頼に含める。調査・reviewはread-onlyを明示し、利用できるruntime制限を適用して他担当・ユーザーの変更を保護する。共有判断に関わる時は採否・適用範囲と設計guide、reviewでは主要動作・後続契約と開発guideの該当基準を渡す。Graph・Glossaryのbindingを持たない子には、親が権限内で必要な情報を取得・記録する。
+汎用roleの権限は親から継承するが、履歴は継承させない（`fork_turns=none`）。親は目的・編集所有・必要な実path、利用するSessionFolderがあればその場所、契約・完了条件・許可範囲を依頼に含める。調査・reviewはread-onlyを明示し、利用できるruntime制限を適用して他担当・ユーザーの変更を保護する。共有判断に関わる時は採否・適用範囲と設計guide、reviewでは主要動作・後続契約と開発guideの該当基準を渡す。Glossaryのbindingを持たない子には、親が権限内で必要な用語情報を取得して渡す。
 
 SessionStart／SubagentStartは共通入口を通知する。制限を実行するのは別のPreToolUse hookで、一覧外の明示model、Astra親からAstraの明示指定または `general_astra` を拒否し、許可する呼出しの履歴だけを `none` に置換する。省略modelや任意roleの実modelを解決するのはhookではなく設定・runtimeである。
 
