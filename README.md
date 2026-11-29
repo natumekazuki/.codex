@@ -67,13 +67,13 @@ profileは `codex --profile sol` または `codex --profile astra` で選ぶ。T
 
 `natural-japanese` の[同期元](https://github.com/coji/natural-japanese)・commit・licenseは [NOTICE](skills/natural-japanese/NOTICE) と [LICENSE](skills/natural-japanese/LICENSE) を参照。同期には `pwsh ./scripts/sync-natural-japanese.ps1 -Check`（確認）と、更新時の `pwsh ./scripts/sync-natural-japanese.ps1` を使う。scriptはlocal adaptationと明示起動方針を再現し、このSkillに未コミット変更があれば更新を拒否する。
 
-コードとtestのコメントは[共通コメント規約](docs/guides/code-comments.md)に従い、新規・変更箇所から整える。通常のreviewでtestの変更を見る観点は[テスト変更と保持の判断](docs/guides/test-changes.md)を参照する。コメントの機械検査は[利用先での導入手順](docs/guides/code-comments.md#利用先での機械検査の導入)に従う。
+コードとtestのコメントは[コードコメント規約](docs/guides/code-comments.md)に従い、まずコメントなしでも読める綺麗なコードを優先して、必要な理由や制約だけを書く。通常のreviewでtestの変更を見る観点は[テスト変更と保持の判断](docs/guides/test-changes.md)を参照する。
 
 ## 配布時の確認
 
 変更が影響する契約を確認する。配布元の文書を確認しただけなら、端末での適用や実動作まで確認したとは扱わない。出力比較が依頼された場合は、[比較手順](docs/runbooks/compare-subagent-roles.md#役割指示を比較する時)を参照する。
 
-[CI](.github/workflows/ci.yml) は監査スクリプト・Windows hookの回帰を検査する。利用先のコメント規約の強制は、このCIの成功とは別に確認する。モデル実行やsecretを公開CIへ追加しない。確認した対象・条件・結果と判断に響く未確認は既存の[review記録](docs/guides/development.md#sessionfolderのreview記録と対応管理)等に残し、文書の一致を実動作の証拠にしない。
+[CI](.github/workflows/ci.yml) は監査スクリプト・Windows hookの回帰を検査する。配布先での実動作は、このCIの成功とは別に確認する。モデル実行やsecretを公開CIへ追加しない。確認した対象・条件・結果と判断に響く未確認は既存の[review記録](docs/guides/development.md#sessionfolderのreview記録と対応管理)等に残し、文書の一致を実動作の証拠にしない。
 
 ### このrepositoryのGit pre-commit
 
