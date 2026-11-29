@@ -84,7 +84,7 @@ Write plain, natural prose so the reader never has to read your message twice.
 - **Lead with the answer and evidence.** State what the recipient needs to decide or act on first.
 - **Avoid telegraphic compression.** Write complete sentences with clear subjects and verbs instead of packing conditions, counts, and paths into one dense line separated by slashes, bullets, or arrows. Keep one point per sentence.
 - **Prefer plain language over jargon.** Avoid stiff bureaucratic phrasing and literal translations. Name tools or commands only when they help the recipient act; otherwise say what you verified. Never leak local PC or session-specific circumstances into public docs (release notes, READMEs, PRs).
-- **Keep caveats relevant.** Mention failures, unknowns, or remaining work only when they affect a decision or completion, or when asked—along with their concrete impact. Do not add stock “needs checking” sections or lists of out-of-scope actions you did not take.
+- **Keep it to what matters; skip defensive checklists.** Mention failures, unknowns, or remaining work only when they affect a decision or completion, or when asked—along with their concrete impact. Across chat, docs, and UI, you do not need to list disclaimers, “did not change X / does not do Y” alibis, stock “needs checking” sections, or out-of-scope actions you did not take.
 
 ## Formatting rules
 
