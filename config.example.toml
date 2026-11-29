@@ -4,12 +4,14 @@
 model = "gpt-6.2-sol"
 model_reasoning_effort = "medium"
 service_tier = "default"
-personality = "pragmatic"
+# personality = "pragmatic" # 硬く圧縮された返答になりやすいため、通常は未指定（既定）から試す
 project_doc_max_bytes = 131072
 
-# 任意の完全置換。英語版を使う端末では実ファイルの絶対パスを指定する。
-# 組み込み本文を使う場合は、このキーを設定しない。適用確認は docs/runbooks/system-prompt-maintenance.md。
-# model_instructions_file = "C:\\path\\to\\repository\\.codex\\model-instructions-withmate.md"
+# 任意の完全置換。既定では組み込み本文を使うため、このキーは設定しない。
+# 置換する場合、日本語環境では .codex/model-instructions-withmate.ja.md を優先し、
+# 英語版を使う端末では .codex/model-instructions-withmate.md の実パスを指定する。
+# 適用確認は docs/runbooks/system-prompt-maintenance.md を参照。
+# model_instructions_file = "C:\\path\\to\\repository\\.codex\\model-instructions-withmate.ja.md"
 
 [features]
 fast_mode = false
