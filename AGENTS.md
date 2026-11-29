@@ -52,7 +52,7 @@
 
 WithMateでの統合とGlossaryは、専用の承認ルールに従う。
 
-- **WithMateでのmerge**：[merge先別のPR経路と承認条件](docs/guides/development.md#withmateでのmerge)に従う。`main`／`master` 宛てはGitHub PR経路を使う。それ以外の宛先はWithMateローカルPRへ提出し、提出コミットとmerge先コミットの組をユーザーがGUIで承認した後だけ、同じPRからmergeする。再提出・merge先コミットの変更・承認取消があれば現在の組へのGUI再承認を待つ。所定のPR経路や承認が使えないときはmergeを保留し、fast-forwardなど直接のGit操作で迂回しない。
+- **WithMateでのmerge**：[merge先別のPR経路と承認条件](docs/guides/development.md#withmateでのmerge)に従う。自分の作業ブランチの変更を `main`／`master` へ統合するときはGitHub PR経路を使い、それ以外のブランチ（親の統合ブランチや別担当のブランチなど）へ統合するときはWithMateローカルPRへ提出して、提出コミットとmerge先コミットの組をユーザーがGUIで承認した後だけ同じPRからmergeする。再提出・merge先コミットの変更・承認取消があれば現在の組へのGUI再承認を待つ。所定のPR経路や承認が使えないときはmergeを保留し、直接のGit操作で迂回しない。一方、すでに統合済みのベース／親ブランチの最新を自分の専有作業ブランチへ追従として取り込むときは、PRを作らず通常の `git merge`（fast-forwardを含む）で取り込んで大丈夫。
 - **Glossary**：継続許可の範囲と削除時の個別承認は[WithMate利用ガイド](docs/guides/withmate.md#共有する正本を選ぶ)に従う。
 
 ## 画面操作と描画確認
