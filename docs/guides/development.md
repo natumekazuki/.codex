@@ -42,12 +42,13 @@
 
 ## WithMateでのmerge
 
-ユーザーが承認した変更だけを、merge先に合った経路で取り込む。経路を決めるのは変更元ではなくmerge先とする（WithMate外では対象リポジトリの手順と共通入口の承認条件に従う）。
+ユーザーが承認した変更だけを、merge先に合った経路で取り込む（WithMate外では対象リポジトリの手順と共通入口の承認条件に従う）。
 
-- **`main`／`master` 宛て**：GitHub PRだけを使う。ローカルで先に取り込んだり、宛先へ直接pushしたりしない。作業ブランチのpush・外部PRの作成・mergeにはそれぞれ有効な操作承認が必要。
-- **それ以外の宛先**：作業ブランチ間や子から親への取り込みも含め、すべてWithMateローカルPRへ提出して止める。`session.pr_branches` 等で両コミットを確認し、`headCommit` と `expectedTargetCommit` に固定して提出する。本文は[PR本文の書き方](#pr本文の書き方)に従う。
+- **ベース／親ブランチから自分の専有作業ブランチへの追従（下流同期）**：すでに統合済みのベース／親ブランチの最新を、自分の専有作業ブランチへ取り込むだけならPRを作らなくて大丈夫。履歴改変（`rebase` 等）は明示指示があるときだけにし、作業ツリーがきれいな状態で通常の `git merge`（fast-forwardを含む）を使って取り込んでよい。
+- **`main`／`master` 宛ての統合**：GitHub PRだけを使う。ローカルで先に取り込んだり、宛先へ直接pushしたりしない。作業ブランチのpush・外部PRの作成・mergeにはそれぞれ有効な操作承認が必要。
+- **それ以外の宛先への統合**：親の統合ブランチや別担当のブランチなど、自分の専有作業ブランチ以外の宛先へ変更を統合するときは、すべてWithMateローカルPRへ提出して止める。`session.pr_branches` 等で両コミットを確認し、`headCommit` と `expectedTargetCommit` に固定して提出する。本文は[PR本文の書き方](#pr本文の書き方)に従う。
 - **GUI承認の条件**：ユーザーが提出コミットとmerge先コミットの組をGUIで承認した後だけ、同じPRからmergeする。再提出、merge先コミットの更新、承認取消があれば、現在の組に対するGUI再承認を待つ（merge先が進んだら新しい比較対象で提出し直す）。CI成功、チャットでの了承、親の受入はGUI承認の代わりにならない。
-- **迂回禁止**：所定のPR経路や承認が使えないときはmergeを保留する。どちらの宛先でも、fast-forwardなど直接のGit操作で迂回しない。
+- **迂回禁止**：統合に必要な所定のPR経路や承認が使えないときはmergeを保留する。自分の変更を他ブランチへ統合するときは、どちらの宛先でもfast-forwardなど直接のGit操作で迂回しない。
 
 ローカルPR操作は現在のSessionに提供される `session.pr_*`（MCP）または `withmate-session pr-*`（CLI）を使う。CI定義は提出コミット内の `.withmate/ci.yml` を使い、ChecksはProvider sandboxではなくWithMateのOS権限で実行される。提出や承認をChecksの実行許可とみなさない。詳細は[ローカルPRの製品仕様](https://github.com/natumekazuki/WithMate/blob/e8a5e423a803a9f4bee354d7005a03435e7a3870/docs/features/local-pull-requests.md)を参照する。
 
