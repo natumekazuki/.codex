@@ -10,7 +10,7 @@
 | 専門手順・実行資産 | [配布するSkill](skills/)、[native role](agents/)、[hook登録](hooks.json)と[スクリプト](hooks/) |
 | 親・子の設定、profile | [共有config例](config.example.toml)、[registryとprofile](config/) |
 | 任意で組込み指示を置き換える場合 | [WithMate用英語版](.codex/model-instructions-withmate.md)・[日本語版](.codex/model-instructions-withmate.ja.md)、[取得版・訳](docs/system-prompt/)、[保守手順](docs/runbooks/system-prompt-maintenance.md) |
-| 導入・診断、記入例 | [用途別runbook](docs/runbooks/)、[ADR・review記録の記入例](templates/)（任意） |
+| 導入・診断、記入例 | [用途別runbook](docs/runbooks/)、[ADR・レビュー記録・PR本文の記入例](templates/)（任意） |
 | 過去の判断と公開版 | [ADR](docs/adr/)、[版別リリースノート](docs/releases/README.md)（変更に伴う影響） |
 
 ## このrepositoryの管理先とリリース境界
@@ -39,7 +39,7 @@ model・tool・設定形式など製品固有の機構は各製品に合わせ�
 
 共通文書の読取先は実行ユーザーのhome直下の `~/.codex/`。直接checkoutするか、別checkoutから次の配布物を同じ相対配置にコピー・linkする。配布元を編集しても、別の端末配置は更新されない。
 
-- `AGENTS.md`、`docs/guides/` 全体、`docs/architecture/subagent-workspace.md`、[Glossaryの接続・障害調査runbook](docs/runbooks/withmate-repository-glossary.md) を揃える。別repositoryのrootと下位ディレクトリから、実際に読んだ共通入口・詳細と、そのrepository固有の管理先・互換性定義を確認する。参照が欠けたら配置を修復し、cwdや別の `CODEX_HOME` の同名文書で埋めない。
+- `AGENTS.md`、`docs/guides/` 全体、`docs/architecture/subagent-workspace.md`、`templates/`、[Glossaryの接続・障害調査runbook](docs/runbooks/withmate-repository-glossary.md) を揃える。別repositoryのrootと下位ディレクトリから、実際に読んだ共通入口・詳細と、そのrepository固有の管理先・互換性定義を確認する。参照が欠けたら配置を修復し、cwdや別の `CODEX_HOME` の同名文書で埋めない。
 - `config.toml` は既存設定へ[設定例](config.example.toml)の必要なsectionだけを取り込む。実config・認証・私有path・生成済みruntimeはGit管理しない。`model_instructions_file` は追記でなく組込み指示の置換なので、採用する場合だけ配置した本文を指定する。
 - native設定・hookは有効な `CODEX_HOME`（未指定なら `~/.codex`）に配置する。roleを使う場合は `agents/`、registry、使うprofileを同じhomeへ揃える。`/hooks` でtrustと到達を確認し、inline hookとの二重実行を避ける。
 - Skillは対象ホストの探索先へ配置し、新規Sessionでの発見・重複とruntimeが通知する実pathを確認する。[共通指示の探索](https://developers.openai.com/codex/guides/agents-md/)と[Skillの発見](https://developers.openai.com/codex/skills/)は別経路であり、READMEの一覧やMarkdownリンクから本文が注入されるわけではない。
@@ -67,13 +67,13 @@ profileは `codex --profile sol` または `codex --profile astra` で選ぶ。T
 
 `natural-japanese` の[同期元](https://github.com/coji/natural-japanese)・commit・licenseは [NOTICE](skills/natural-japanese/NOTICE) と [LICENSE](skills/natural-japanese/LICENSE) を参照。同期には `pwsh ./scripts/sync-natural-japanese.ps1 -Check`（確認）と、更新時の `pwsh ./scripts/sync-natural-japanese.ps1` を使う。scriptはlocal adaptationと明示起動方針を再現し、このSkillに未コミット変更があれば更新を拒否する。
 
-コードとtestのコメントは[共通コメント規約](docs/guides/code-comments.md)に従い、新規・変更箇所から整える。通常のreviewでtestの変更を見る観点は[テスト変更と保持の判断](docs/guides/test-changes.md)を参照する。コメントの機械検査は[利用先での導入手順](docs/guides/code-comments.md#利用先での機械検査の導入)に従う。
+コードとtestのコメントは[コードコメント規約](docs/guides/code-comments.md)に従い、まずコメントなしでも読める綺麗なコードを優先して、必要な理由や制約だけを書く。通常のreviewでtestの変更を見る観点は[テスト変更と保持の判断](docs/guides/test-changes.md)を参照する。
 
 ## 配布時の確認
 
 変更が影響する契約を確認する。配布元の文書を確認しただけなら、端末での適用や実動作まで確認したとは扱わない。出力比較が依頼された場合は、[比較手順](docs/runbooks/compare-subagent-roles.md#役割指示を比較する時)を参照する。
 
-[CI](.github/workflows/ci.yml) は監査スクリプト・Windows hookの回帰を検査する。利用先のコメント規約の強制は、このCIの成功とは別に確認する。モデル実行やsecretを公開CIへ追加しない。確認した対象・条件・結果と判断に響く未確認は既存の[review記録](docs/guides/development.md#sessionfolderのreview記録と対応管理)等に残し、文書の一致を実動作の証拠にしない。
+[CI](.github/workflows/ci.yml) は監査スクリプト・Windows hookの回帰を検査する。配布先での実動作は、このCIの成功とは別に確認する。モデル実行やsecretを公開CIへ追加しない。確認した対象・条件・結果と判断に響く未確認は既存の[review記録](docs/guides/development.md#sessionfolderのreview記録と対応管理)等に残し、文書の一致を実動作の証拠にしない。
 
 ### このrepositoryのGit pre-commit
 
