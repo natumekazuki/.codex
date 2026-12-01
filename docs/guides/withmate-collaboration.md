@@ -28,7 +28,6 @@
 ## 実行条件の選定
 
 - 作成・再選定時は `session.get_selection_policy` と宛先Provider・Workspaceの `session.get_catalog` を照合し、成果・不確実性・検証方法からModel・Depth・契約経路を選ぶ（Roleや短さでDepthを固定せず、既存SessionのProviderは変えない。OpenCodeは宛先catalogの完全model IDを使う）。
-- AntigravityもWithMateのオーケストレーションに参加できる。実行時の参加可否は `session.get_catalog` の設定を確認する。
 - 利用枠が判断を変えるときだけ `session.get_provider_quota` を確認し、古い値を利用可能・無料の根拠にしない。未合意のProvider・課金経路へ切り替えず、一度の指定で保存方針を変えない。
 - 起動前に直接親が[専有Workspaceを準備](../architecture/subagent-workspace.md#子の作業領域と親の準備)する。通常子作成の権限は作成元の実行中TurnからWithMateが解決し（別Providerで同等の制限を保てなければ作成しない）、作成・通常送信に権限上書きを渡さない。Model・Roleの選択は操作許可ではない。
 
@@ -40,7 +39,7 @@
 
 ### 実行中の訂正・補足（`session.steer`）
 
-直属親から通常のCodexまたはAntigravityの子への、実行中Turnの訂正・補足だけに `session.steer` を使う。対象Turnが入力を受け付けられる場合に限り、宛先の `session.get` が示すWithMateの `currentTurn.turnId` に固定する。ProviderのTurn IDは使わない。結果不明なら、そのTurnの保存入力を確認し別Turnや通常送信へ流さない。
+直属親から通常子への実行中Turnの訂正・補足には、現在のSessionに提供される `session.steer` を使う。対応Providerや対象Turnの入力受付条件はWithMateのツール契約で確認する。宛先の `session.get` が示すWithMateの `currentTurn.turnId` に固定し、ProviderのTurn IDは使わない。結果不明なら、そのTurnの保存入力を確認し別Turnや通常送信へ流さない。
 
 ### 受付エラー・応答喪失時の復旧
 
