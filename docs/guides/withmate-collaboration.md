@@ -39,7 +39,7 @@
 
 ### 実行中の訂正・補足（`session.steer`）
 
-直属親から通常のCodex子への、実行中Turnの訂正・補足だけに `session.steer` を使う。宛先の `session.get` が示すWithMateの `currentTurn.turnId` に固定し、ProviderのTurn IDは使わない。結果不明なら、そのTurnの保存入力を確認し別Turnや通常送信へ流さない。
+直属親から通常子への実行中Turnの訂正・補足には、現在のSessionに提供される `session.steer` を使う。対応Providerや対象Turnの入力受付条件はWithMateのツール契約で確認する。宛先の `session.get` が示すWithMateの `currentTurn.turnId` に固定し、ProviderのTurn IDは使わない。結果不明なら、そのTurnの保存入力を確認し別Turnや通常送信へ流さない。
 
 ### 受付エラー・応答喪失時の復旧
 
