@@ -24,10 +24,11 @@
 - **継続と新規**：同じ方針で作業を続けるときは、宛先と状態を確認して元のSessionに任せる。独立した成果を任せるときや、同じ対象でも別の視点で判断する必要があるときは、新しいSessionに任せる。独立した判断を求める場合は、これまでの会話を丸ごと引き継がず、合意した要件と判断に必要な資料を渡す。
 - **依頼の書き方**：目的・担当範囲・成果・完了条件を短く読みやすい日本語で伝える（1,000字の禁止壁や巨大な仕様書に膨らませない）。**ユーザーが確定した要件と、親が補った実装方針を明確に分け、未合意の仕様や制約を「ユーザー合意」として子へ下ろさない。** UIデザインや固有の実装規約がある作業では、必ず先に読むルール文書と真似する既存のお手本ファイルを名指しで渡す。検証の指定も今回の変更で壊れ得る本番経路に絞り、念のための全組み合わせテストや変更していない層への追記を無闇に課さない。操作承認は出所・操作・対象・範囲を示し、親の履歴やSession Instructionsの継承は仮定せず必要な参照だけ添える。
 - **子の受け止め方**：子は目的・合意・任された範囲を確認し、必要なら依頼元Sessionと送信Turnから元の発言を読む。判断が足りない部分だけ保留し、独立した作業は進める。
+- 実行中に追加の依頼や相談への回答が届いていないか確かめるときは、現在のTurnの待機一覧を見て、必要な入力や回答だけを読む。
 
 ## 実行条件の選定
 
-- 作成・再選定時は `session.get_selection_policy` と宛先Provider・Workspaceの `session.get_catalog` を照合し、成果・不確実性・検証方法からModel・Depth・契約経路を選ぶ（Roleや短さでDepthを固定せず、既存SessionのProviderは変えない。OpenCodeは宛先catalogの完全model IDを使う）。
+- 作成・再選定時は `session.get_selection_policy` と宛先Provider・Workspaceの `session.get_catalog` を照合し、成果・不確実性・検証方法からModel・Depth・契約経路を選ぶ（Roleや短さでDepthを固定せず、既存SessionのProviderは変えない。OpenCodeは宛先catalogの完全model IDを使う）。速度を指定するときも、選んだモデルでWithMateが提示する選択肢を使う。
 - 利用枠が判断を変えるときだけ `session.get_provider_quota` を確認し、古い値を利用可能・無料の根拠にしない。未合意のProvider・課金経路へ切り替えず、一度の指定で保存方針を変えない。
 - 起動前に直接親が[専有Workspaceを準備](../architecture/subagent-workspace.md#子の作業領域と親の準備)する。通常子作成の権限は作成元の実行中TurnからWithMateが解決し（別Providerで同等の制限を保てなければ作成しない）、作成・通常送信に権限上書きを渡さない。Model・Roleの選択は操作許可ではない。
 
@@ -35,7 +36,7 @@
 
 ### 新しい依頼・報告（`session.enqueue`）
 
-正確なSession・incarnationへ `session.enqueue` で送る。親→子ではModelとreasoningEffortを指定し（Depth非対応なら空文字列）、子→親は省略できる（受付時の親の保存設定を使用）。どちら向きでも権限は**受付時の宛先の保存Approval・Sandbox・Reviewer**であり、送信で保存設定や実行中Turnは変わらない。受付の実効設定は宛先catalogと照合する。
+正確なSession・incarnationへ `session.enqueue` で送る。親→子ではModelとreasoningEffortを指定し（Depth非対応なら空文字列）、子→親は省略できる（受付時の親の保存設定を使用）。送信では権限を上書きしない。権限は宛先の保存設定をもとに決まり、開始時にそのTurn用の設定があればそちらが適用される。進行中のTurnには遡らない。
 
 ### 実行中の訂正・補足（`session.steer`）
 
