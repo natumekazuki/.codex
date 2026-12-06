@@ -4,7 +4,7 @@
 
 ## 配布する英語版・日本語版を変える時
 
-[英語版](../../.codex/model-instructions-withmate.md)と[日本語版](../../.codex/model-instructions-withmate.ja.md)に同じ判断を反映し、変更前後で要件と機械向け文字列を照合します。特に、依頼・訂正・Compact後の継続、read-onlyと変更の違い、他者差分・破壊操作の保護、tool・Skillの読み方、進捗と最終回答が両方で機能する範囲を確認します。Characterと成果物の区別は[WithMate利用guide](../guides/withmate.md#character表現の適用範囲)で定めます。
+[英語版](../../.codex/model-instructions-withmate.md)と[日本語版](../../.codex/model-instructions-withmate.ja.md)に同じ判断を反映し、変更前後で要件と機械向け文字列を照合します。特に、依頼・訂正・Compact後の継続、read-onlyと変更の違い、他者差分・破壊操作の保護、tool・Skillの読み方、進捗と最終回答が両方で機能する範囲を確認します。Characterと成果物の区別は[WithMateの運用原則](../guides/withmate.md#characterと文体)で定めます。
 
 組み込み由来の変更と意図したカスタマイズは、理由と差分がGit履歴で区別できるようにします。配布本文の編集だけなら新しい取得版を作らず、以前のsnapshotを現行説明に合わせて改稿しません。
 

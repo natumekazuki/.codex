@@ -1,16 +1,16 @@
 # native子の設定を導入・比較する
 
-これは配布設定を変える時の確認手順であり、通常の委譲の前提ではない。仕事の選び方と通常Sessionとの境界は[委譲ガイド](../architecture/subagent-workspace.md#nativeサブエージェント)に従う。
+これは配布設定を変える時の確認手順であり、通常の委譲の前提ではない。
 
 ## 配布元と端末で確認するもの
 
 | 確認先 | 確認できること |
 | --- | --- |
 | [共有設定例](../../config.example.toml)・[registryとprofile](../../config/)・[role定義](../../agents/) | TOMLが読め、registryの参照が解決する。親profile、一般子の既定、明示roleのmodel・effortを別々に確認する |
-| [hookの登録](../../hooks.json)・[Windows起動検査](../../hooks/test-windows-launch.ps1) | startup/resume/compactと対象役のSubagentStartは共通入口を再通知する。PreToolUseは別に、明示modelの許可／拒否、Astra→Astra拒否、履歴なしへの置換と他引数の保持を行う |
+| [hookの登録](../../hooks.json)・[Windows起動検査](../../hooks/test-windows-launch.ps1) | SessionStart（startup/resume/compact）で共通入口を再通知する |
 | 適用後の新規Session | 配置したroleと既定の**実model・effort**、hookのtrust・該当イベントでの到達。APIの掲載やscriptの単体成功だけでは実起動の証拠にならない |
 
-端末への配置が依頼された時だけ、使う設定欄・role・profile・hookを有効なCodex homeへ揃える。共通文書の参照先はOSのユーザーhome直下の `~/.codex/`。認証・MCP binding・無関係な設定は上書きしない。Terra利用の配布条件はCodex CLI 0.159.0以降。省略modelや任意の外部roleの実modelをPreToolUseが検証するとはみなさない。
+端末への配置が依頼された時だけ、使う設定欄・role・profile・hookを有効なCodex homeへ揃える。共通文書の参照先はOSのユーザーhome直下の `~/.codex/`。認証・MCP binding・無関係な設定は上書きしない。Terra利用の配布条件はCodex CLI 0.159.0以降。
 
 ## 役割・指示を比較する時
 

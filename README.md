@@ -72,7 +72,7 @@ profileは `codex --profile sol` または `codex --profile astra` で選ぶ。T
 
 変更が影響する契約を確認する。配布元の文書を確認しただけなら、端末での適用や実動作まで確認したとは扱わない。出力比較が依頼された場合は、[比較手順](docs/runbooks/compare-subagent-roles.md#役割指示を比較する時)を参照する。
 
-[CI](.github/workflows/ci.yml) は監査スクリプト・Windows hookの回帰を検査する。配布先での実動作は、このCIの成功とは別に確認する。モデル実行やsecretを公開CIへ追加しない。確認した対象・条件・結果と判断に響く未確認は既存の[review記録](docs/guides/development.md#sessionfolderのreview記録と対応管理)等に残し、文書の一致を実動作の証拠にしない。
+[CI](.github/workflows/ci.yml) は監査スクリプト・Windows hookの回帰を検査する。配布先での実動作は、このCIの成功とは別に確認する。モデル実行やsecretを公開CIへ追加しない。確認した対象・条件・結果と判断に響く未確認は既存の[review記録](docs/guides/development.md#レビューと修正)等に残し、文書の一致を実動作の証拠にしない。
 
 ### このrepositoryのGit pre-commit
 
