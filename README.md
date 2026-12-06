@@ -6,7 +6,7 @@
 
 | 探したいもの | 場所 |
 | --- | --- |
-| 作業中の判断・必須参照 | [共通入口](AGENTS.md)、[用途別guide](docs/guides/)、[委譲と作業領域](docs/architecture/subagent-workspace.md) |
+| 作業中の判断・必須参照 | [共通入口](AGENTS.md)、[用途別guide](docs/guides/) |
 | 専門手順・実行資産 | [配布するSkill](skills/)、[native role](agents/)、[hook登録](hooks.json)と[スクリプト](hooks/) |
 | 親・子の設定、profile | [共有config例](config.example.toml)、[registryとprofile](config/) |
 | 任意で組込み指示を置き換える場合 | [WithMate用英語版](.codex/model-instructions-withmate.md)・[日本語版](.codex/model-instructions-withmate.ja.md)、[取得版・訳](docs/system-prompt/)、[保守手順](docs/runbooks/system-prompt-maintenance.md) |
@@ -39,16 +39,15 @@ model・tool・設定形式など製品固有の機構は各製品に合わせ�
 
 共通文書の読取先は実行ユーザーのhome直下の `~/.codex/`。直接checkoutするか、別checkoutから次の配布物を同じ相対配置にコピー・linkする。配布元を編集しても、別の端末配置は更新されない。
 
-- `AGENTS.md`、`docs/guides/` 全体、`docs/architecture/subagent-workspace.md`、`templates/`、[Glossaryの接続・障害調査runbook](docs/runbooks/withmate-repository-glossary.md) を揃える。別repositoryのrootと下位ディレクトリから、実際に読んだ共通入口・詳細と、そのrepository固有の管理先・互換性定義を確認する。参照が欠けたら配置を修復し、cwdや別の `CODEX_HOME` の同名文書で埋めない。
+- `AGENTS.md`、`docs/guides/` 全体、`templates/`、[Glossaryの接続・障害調査runbook](docs/runbooks/withmate-repository-glossary.md) を揃える。別repositoryのrootと下位ディレクトリから、実際に読んだ共通入口・詳細と、そのrepository固有の管理先・互換性定義を確認する。参照が欠けたら配置を修復し、cwdや別の `CODEX_HOME` の同名文書で埋めない。
 - `config.toml` は既存設定へ[設定例](config.example.toml)の必要なsectionだけを取り込む。実config・認証・私有path・生成済みruntimeはGit管理しない。`model_instructions_file` は追記でなく組込み指示の置換なので、採用する場合だけ配置した本文を指定する。
-- native設定・hookは有効な `CODEX_HOME`（未指定なら `~/.codex`）に配置する。roleを使う場合は `agents/`、registry、使うprofileを同じhomeへ揃える。`/hooks` でtrustと到達を確認し、inline hookとの二重実行を避ける。
+- hookは有効な `CODEX_HOME`（未指定なら `~/.codex`）に配置する。`/hooks` でtrustと到達を確認し、inline hookとの二重実行を避ける。
 - Skillは対象ホストの探索先へ配置し、新規Sessionでの発見・重複とruntimeが通知する実pathを確認する。[共通指示の探索](https://developers.openai.com/codex/guides/agents-md/)と[Skillの発見](https://developers.openai.com/codex/skills/)は別経路であり、READMEの一覧やMarkdownリンクから本文が注入されるわけではない。
-- WithMateのGlossary／SessionのHTTP接続とmanaged `withmate-glossary` SkillはWithMateが供給する。通常の導入で手動登録・forkや短命tokenの永続化はしない。Glossaryの手動STDIOはrunbookの開発・診断用途に限る。通常子の選定・配送は[協同guide](docs/guides/withmate-collaboration.md)、Worktreeの配置先決定と実体の確認は[作業領域guide](docs/architecture/subagent-workspace.md#git-worktreeの配置)に従う。端末固有の方針ファイルは配布・自動移行しない。
-- WithMateでの[メモと共有資料](docs/guides/withmate.md#sessionfolderとcrew-folder)、[自Sessionの固定指示](docs/guides/withmate.md#自sessionのsession-instructions)、[merge先別のPR経路と承認条件](docs/guides/development.md#withmateでのmerge)は各guideに従う。
+- WithMateのGlossary／SessionのHTTP接続とmanaged `withmate-glossary` SkillはWithMateが供給する。通常の導入で手動登録・forkや短命tokenの永続化はしない。Glossaryの手動STDIOはrunbookの開発・診断用途に限る。WithMateの運用原則（統括と委譲・Worktree・マージ・Glossary）は[WithMate運用原則](docs/guides/withmate.md)に従い、ツール契約やフォルダー仕様はWithMate本体のプロンプトとMCP契約を正本とする。端末固有の方針ファイルは配布・自動移行しない。
 
 ## modelとrole
 
-次の表はnative設定例の開始値である。一般作業はSol、手順と期待結果が決まった作業はLuna、明確な入力・完了条件のある視覚・文章・局所修正はTerra、契約間の難しい判断はAstraに任せるのが配布設定の狙いであり、速度・消費枠の実測順位ではない。[委譲guide](docs/architecture/subagent-workspace.md)が選定を、config・role・hookが実行時の設定と制御を担う。WithMate通常子の選定にはこの表を使わない。
+次の表は設定例の開始値である（速度・消費枠の実測順位ではない）。WithMate通常子の選定にはこの表を使わない。
 
 | 設定 | model | effort |
 | --- | --- | --- |

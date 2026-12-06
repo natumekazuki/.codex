@@ -34,7 +34,6 @@
 !/hooks/
 /hooks/*
 !/hooks/implementation-restraint.ps1
-!/hooks/subagent-fork-default.ps1
 !/hooks/test-windows-launch.ps1
 !/scripts/
 /scripts/*

@@ -16,7 +16,6 @@ function Invoke-HookCommand {
     $startInfo.RedirectStandardInput = $true
     $startInfo.RedirectStandardOutput = $true
     $startInfo.RedirectStandardError = $true
-    # Preserve output bytes for comparison regardless of the hidden shell's console code page.
     $startInfo.StandardOutputEncoding = [System.Text.Encoding]::Latin1
     $startInfo.StandardErrorEncoding = [System.Text.Encoding]::UTF8
     $startInfo.Environment['USERPROFILE'] = $ProfilePath
@@ -62,9 +61,6 @@ $hooks = (Get-Content -LiteralPath (Join-Path $repositoryRoot 'hooks.json') -Raw
 if ($hooks.ContainsKey('UserPromptSubmit')) {
     throw 'Common rule reminders must not run on every prompt.'
 }
-if ('general_terra' -notmatch $hooks.SubagentStart[0].matcher) {
-    throw 'The SubagentStart reminder must match general_terra.'
-}
 $testRoot = Join-Path ([System.IO.Path]::GetFullPath($TemporaryRoot)) ('windows-hook-test-' + [guid]::NewGuid())
 $profilePath = Join-Path $testRoot 'user profile'
 $defaultCodexPath = Join-Path $profilePath '.codex'
@@ -74,17 +70,11 @@ try {
     foreach ($fixture in @($defaultCodexPath, $configuredCodexPath)) {
         $hookDirectory = Join-Path $fixture 'hooks'
         New-Item -ItemType Directory -Path $hookDirectory -Force | Out-Null
-        Copy-Item -LiteralPath (Join-Path $PSScriptRoot 'implementation-restraint.ps1'), (Join-Path $PSScriptRoot 'subagent-fork-default.ps1') -Destination $hookDirectory
+        Copy-Item -LiteralPath (Join-Path $PSScriptRoot 'implementation-restraint.ps1') -Destination $hookDirectory
     }
     $directHook = @{
         commandWindows = 'pwsh -NoProfile -ExecutionPolicy Bypass -File "' + (Join-Path $PSScriptRoot 'implementation-restraint.ps1') + '"'
         timeout = 5
-    }
-    $allowedInput = @{
-        hook_event_name = 'PreToolUse'
-        tool_name = 'spawn_agent'
-        model = 'gpt-6.2-sol'
-        tool_input = @{ agent_type = 'general_terra'; model = 'gpt-6.1-terra'; reasoning_effort = 'medium'; fork_turns = 'all'; message = 'safe input'; task_name = 'hook_test' }
     }
     foreach ($shell in @('cmd', 'pwsh')) {
         $expectedContext = Invoke-HookCommand $directHook $shell '{}' $profilePath $configuredCodexPath
@@ -92,56 +82,10 @@ try {
             throw "Direct reminder did not point to the shared entry point through $shell."
         }
         foreach ($codexPath in @($null, '', ' ', $configuredCodexPath)) {
-            foreach ($eventName in @('SubagentStart', 'SessionStart', 'PreToolUse')) {
-                $hook = $hooks[$eventName][0].hooks[0]
-                $inputJson = if ($eventName -eq 'PreToolUse') { $allowedInput | ConvertTo-Json -Depth 10 -Compress } else { '{}' }
-                $output = Invoke-HookCommand $hook $shell $inputJson $profilePath $codexPath
-                if ($eventName -eq 'PreToolUse') {
-                    $decision = ($output | ConvertFrom-Json -AsHashtable).hookSpecificOutput
-                    $expectedArguments = $allowedInput.tool_input.Clone()
-                    $expectedArguments.fork_turns = 'none'
-                    $actualArguments = $decision.updatedInput
-                    if ($decision.hookEventName -ne 'PreToolUse' -or $decision.permissionDecision -ne 'allow' -or
-                        $actualArguments.Count -ne $expectedArguments.Count) {
-                        throw "Invalid PreToolUse allow output through $shell."
-                    }
-                    foreach ($key in $expectedArguments.Keys) {
-                        if ($actualArguments[$key] -cne $expectedArguments[$key]) {
-                            throw "PreToolUse did not preserve $key through $shell."
-                        }
-                    }
-                } elseif (-not [string]::Equals($output, $expectedContext, [System.StringComparison]::Ordinal)) {
-                    throw "$eventName did not return the expected context through $shell."
-                }
-                $checks++
-            }
-        }
-        foreach ($case in @(
-            @{ Parent = 'gpt-6.2-sol'; Tool = 'Agent'; Arguments = @{ model = 'gpt-6.2-sol'; fork_turns = 'all' }; Decision = 'allow' },
-            @{ Parent = 'gpt-6.2-sol'; Tool = 'spawn_agent'; Arguments = @{ model = 'gpt-6-luna' }; Decision = 'allow' },
-            @{ Parent = 'gpt-6.2-sol'; Tool = 'Agent'; Arguments = @{ model = 'gpt-6.1-terra'; fork_turns = 'all' }; Decision = 'allow' },
-            @{ Parent = 'gpt-6.2-sol'; Tool = 'spawn_agent'; Arguments = @{ agent_type = 'general_terra' }; Decision = 'allow' },
-            @{ Parent = 'gpt-6.2-sol'; Tool = 'spawn_agent'; Arguments = @{ model = 'gpt-6.2-astra' }; Decision = 'allow' },
-            @{ Parent = 'gpt-6.2-sol'; Tool = 'spawn_agent'; Arguments = @{ model = 'gpt-6.1-sol' }; Decision = 'deny' },
-            @{ Parent = 'gpt-6.2-sol'; Tool = 'spawn_agent'; Arguments = @{ model = 'gpt-6-astra' }; Decision = 'deny' },
-            @{ Parent = 'gpt-6.2-sol'; Tool = 'spawn_agent'; Arguments = @{ model = 'gpt-6-sol' }; Decision = 'deny' },
-            @{ Parent = 'gpt-6.2-sol'; Tool = 'spawn_agent'; Arguments = @{ model = 'gpt-5.6-sol' }; Decision = 'deny' },
-            @{ Parent = 'gpt-6.2-sol'; Tool = 'spawn_agent'; Arguments = @{ model = 'unknown-model' }; Decision = 'deny' },
-            @{ Parent = 'gpt-6.2-astra'; Tool = 'spawn_agent'; Arguments = @{ agent_type = 'general_astra' }; Decision = 'deny' },
-            @{ Parent = 'gpt-6.2-astra'; Tool = 'spawn_agent'; Arguments = @{ model = 'gpt-6.2-astra' }; Decision = 'deny' },
-            @{ Parent = 'gpt-6.2-astra-snapshot'; Tool = 'Agent'; Arguments = @{ model = 'gpt-6.2-astra' }; Decision = 'deny' },
-            @{ Parent = 'gpt-6-astra'; Tool = 'spawn_agent'; Arguments = @{ model = 'gpt-6.2-astra' }; Decision = 'deny' },
-            @{ Parent = 'gpt-6.2-astra'; Tool = 'spawn_agent'; Arguments = @{ agent_type = 'general_terra'; model = 'gpt-6.1-terra' }; Decision = 'allow' },
-            @{ Parent = 'gpt-6.1-terra'; Tool = 'spawn_agent'; Arguments = @{ agent_type = 'general_astra' }; Decision = 'allow' },
-            @{ Parent = 'gpt-6.2-astra'; Tool = 'spawn_agent'; Arguments = @{ model = 'gpt-6.2-sol' }; Decision = 'allow' }
-        )) {
-            $inputJson = @{ hook_event_name = 'PreToolUse'; tool_name = $case.Tool; model = $case.Parent; tool_input = $case.Arguments } | ConvertTo-Json -Depth 10 -Compress
-            $output = Invoke-HookCommand $hooks.PreToolUse[0].hooks[0] $shell $inputJson $profilePath $configuredCodexPath
-            $decision = ($output | ConvertFrom-Json -AsHashtable).hookSpecificOutput
-            if ($decision.permissionDecision -ne $case.Decision -or
-                ($case.Decision -eq 'allow' -and $decision.updatedInput.fork_turns -ne 'none') -or
-                ($case.Decision -eq 'deny' -and $decision.ContainsKey('updatedInput'))) {
-                throw "Invalid model/fork_turns decision through $shell."
+            $hook = $hooks.SessionStart[0].hooks[0]
+            $output = Invoke-HookCommand $hook $shell '{}' $profilePath $codexPath
+            if (-not [string]::Equals($output, $expectedContext, [System.StringComparison]::Ordinal)) {
+                throw "SessionStart did not return the expected context through $shell."
             }
             $checks++
         }
