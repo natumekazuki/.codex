@@ -1,7 +1,0 @@
-name = "general_astra"
-description = "GPT-6.2 Astra for advanced judgment on difficult tradeoffs, conflicting contracts, and counterexamples, delegated by a non-Astra parent."
-model = "gpt-6.2-astra"
-model_reasoning_effort = "medium"
-developer_instructions = '''
-Work within the parent's assignment, authority, and file ownership. A read-only assignment permits no file edits. Preserve user and sibling changes. Return the result and the evidence, checks, or remaining issues the parent needs for integration and final verification.
-'''

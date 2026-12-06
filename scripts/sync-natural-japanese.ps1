@@ -1,4 +1,4 @@
-[CmdletBinding()]
+﻿[CmdletBinding()]
 param(
     [string]$Ref = "main",
     [switch]$Check
@@ -179,7 +179,7 @@ license: MIT
 - **write**: 新規作成、リライト、自然さ・読みやすさの改善、文体プロファイル作成。最初に [references/write.md](references/write.md) を読む。
 - **score**: AIっぽさや自然さの診断・採点。最初に [references/diagnose.md](references/diagnose.md) を読み、文書は変更しない。診断後にリライトを提案してよいが、依頼されるまで実行しない。
 
-`/natural-japanese [quick|full] <対象>` はwriteまたはリライト、`/natural-japanese write [quick|full] <対象>` は新規作成、`/natural-japanese score [quick|full|exp] <ファイル>` は診断として扱う。自然言語の依頼も同じ基準で分ける。
+`[quick|full] <対象>` はwriteまたはリライト、`write [quick|full] <対象>` は新規作成、`score [quick|full|exp] <ファイル>` は診断として扱う（`/natural-japanese`・`$natural-japanese`・`@natural-japanese`・自然言語のいずれも同じ基準で分ける）。
 
 ## writeのmodeを選ぶ
 
@@ -361,6 +361,12 @@ uv run <skill-root>/scripts/lint.py --reading-load <file>
         Set-Content -LiteralPath $adaptationPath -Value $adaptationContent -Encoding utf8NoBOM -NoNewline
     }
 
+    foreach ($trimRel in @("references/doctypes/memo.md", "scripts/lint.py", "scripts/outline.py", "scripts/terms.py")) {
+        $trimPath = Join-Path $staging $trimRel
+        $trimmed = (Get-Content -LiteralPath $trimPath -Raw).Replace("`r`n", "`n").TrimEnd("`n") + [Environment]::NewLine
+        Set-Content -LiteralPath $trimPath -Value $trimmed -Encoding utf8NoBOM -NoNewline
+    }
+
     $notice = @"
 natural-japanese
 
@@ -369,13 +375,11 @@ Upstream path: $upstreamSkillPath
 Revision: $revision
 License: MIT (see LICENSE)
 
-This directory is synchronized by scripts/sync-natural-japanese.ps1.
-Codex adaptations: removes the unsupported argument-hint frontmatter entry,
+Local adaptations: removes the argument-hint frontmatter entry,
 routes technical-document structure and Markdown formatting to japanese-tech-writing-review,
 provides a concise write/score router with local write and score workflow adjustments,
 applies purpose-based content selection to document types and writing guidance,
-and preserves explicit-only invocation through agents/openai.yaml.
-Local edits under this directory are replaced during synchronization.
+normalizes trailing blank lines, and configures explicit-only invocation metadata.
 "@
     $notice = $notice.Replace("`r`n", "`n").Replace("`n", [Environment]::NewLine)
     Set-Content -LiteralPath (Join-Path $staging "NOTICE") -Value $notice -Encoding utf8NoBOM

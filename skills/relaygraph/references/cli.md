@@ -138,13 +138,13 @@ The command writes only explicitly supplied `kind` and `--link rel:locator` valu
 
 ## Skill Install
 
-Use after installing the RelayGraph CLI when the user wants to install or refresh the bundled RelayGraph Skill.
+Use after installing the RelayGraph CLI when the user explicitly wants to install or refresh the bundled RelayGraph Skill into a target skills parent directory.
 
 ```bash
-relaygraph skill install --to .codex/skills
+relaygraph skill install --to <skills-dir>
 ```
 
-The command recreates `<skills-dir>/relaygraph`, so an older saved RelayGraph Skill is removed before the bundled Skill is written again. Do not pass a directory that should be preserved as the Skill itself; pass the parent skills directory.
+The command recreates `<skills-dir>/relaygraph`, so an older saved RelayGraph Skill is removed before the bundled Skill is written again. Pass the parent skills directory rather than the skill directory itself, and review upstream changes before refreshing tracked ports in configuration repositories.
 
 ## Source Repository Fallback
 

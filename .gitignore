@@ -20,17 +20,6 @@
 /.codex/*
 !/.codex/model-instructions-withmate.ja.md
 !/.codex/model-instructions-withmate.md
-!/agents/
-/agents/*
-!/agents/general_astra.toml
-!/agents/general_luna.toml
-!/agents/general_sol.toml
-!/agents/general_terra.toml
-!/config/
-/config/*
-!/config/agents.example.toml
-!/config/astra.config.toml
-!/config/sol.config.toml
 !/hooks/
 /hooks/*
 !/hooks/implementation-restraint.ps1

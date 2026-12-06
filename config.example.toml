@@ -1,53 +1,22 @@
-# Portable Codex user config example.
-# Keep the real config.toml local. Copy only the sections you want to merge.
+# WithMate 経由で利用する Codex 個人設定例。
+# 実設定の config.toml はローカル専用とし、必要な項目だけを取り込む。
+# モデル・Depth・Speed・Sandbox・Session/Glossary MCP は WithMate が Turn ごとに供給する。
 
-model = "gpt-6.2-sol"
-model_reasoning_effort = "medium"
-service_tier = "default"
-# personality = "pragmatic" # 硬く圧縮された返答になりやすいため、通常は未指定（既定）から試す
 project_doc_max_bytes = 131072
 
-# 任意の完全置換。既定では組み込み本文を使うため、このキーは設定しない。
-# 置換する場合、日本語環境では .codex/model-instructions-withmate.ja.md を優先し、
-# 英語版を使う端末では .codex/model-instructions-withmate.md の実パスを指定する。
+# 任意で組み込みシステム指示を置換する場合のみ、実ファイルの絶対パスを指定する。
 # 適用確認は docs/runbooks/system-prompt-maintenance.md を参照。
-# model_instructions_file = "C:\\path\\to\\repository\\.codex\\model-instructions-withmate.ja.md"
+# model_instructions_file = "C:\\Users\\<user>\\.codex\\.codex\\model-instructions-withmate.ja.md"
 
 [features]
+multi_agent = false
 fast_mode = false
 unified_exec = true
 shell_snapshot = true
-apps = true
 personality = true
-multi_agent = true
 prevent_idle_sleep = true
 guardian_approval = true
 hooks = true
-goals = true
-multi_agent_v2.min_wait_timeout_ms = 120000
-multi_agent_v2.default_wait_timeout_ms = 120000
-
-[tui]
-status_line = ["model-with-reasoning", "current-dir", "model", "project-name", "git-branch", "run-state", "context-remaining", "context-used", "five-hour-limit", "weekly-limit", "codex-version", "context-window-size", "used-tokens", "total-input-tokens", "total-output-tokens", "session-id", "fast-mode", "thread-title", "task-progress"]
 
 [windows]
 sandbox = "elevated"
-
-[desktop]
-ambient-suggestions-enabled = false
-composerEnterBehavior = "cmdIfMultiline"
-conversationDetailMode = "STEPS_COMMANDS"
-show-context-window-usage = true
-
-[desktop.open-in-target-preferences]
-global = "fileManager"
-
-[agents]
-max_concurrent_threads_per_session = 24
-max_depth = 1
-default_subagent_model = "gpt-6.2-sol"
-default_subagent_reasoning_effort = "medium"
-
-# WithMate supplies Glossary and Session HTTP MCP connections per Session.
-# Do not persist their URLs or short-lived tokens in this config.
-# Manual STDIO is for development/diagnostics only; see the WithMate runbooks.

@@ -5,10 +5,8 @@ Upstream path: skills/natural-japanese
 Revision: 0f1cc1c5a4e2aa7590598c88a15c213a60d9545a
 License: MIT (see LICENSE)
 
-This directory is synchronized by scripts/sync-natural-japanese.ps1.
-Codex adaptations: removes the unsupported argument-hint frontmatter entry,
+Local adaptations: removes the argument-hint frontmatter entry,
 routes technical-document structure and Markdown formatting to japanese-tech-writing-review,
 provides a concise write/score router with local write and score workflow adjustments,
 applies purpose-based content selection to document types and writing guidance,
-and preserves explicit-only invocation through agents/openai.yaml.
-Local edits under this directory are replaced during synchronization.
+normalizes trailing blank lines, and configures explicit-only invocation metadata.

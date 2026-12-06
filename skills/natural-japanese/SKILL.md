@@ -21,7 +21,7 @@ license: MIT
 - **write**: 新規作成、リライト、自然さ・読みやすさの改善、文体プロファイル作成。最初に [references/write.md](references/write.md) を読む。
 - **score**: AIっぽさや自然さの診断・採点。最初に [references/diagnose.md](references/diagnose.md) を読み、文書は変更しない。診断後にリライトを提案してよいが、依頼されるまで実行しない。
 
-`/natural-japanese [quick|full] <対象>` はwriteまたはリライト、`/natural-japanese write [quick|full] <対象>` は新規作成、`/natural-japanese score [quick|full|exp] <ファイル>` は診断として扱う。自然言語の依頼も同じ基準で分ける。
+`[quick|full] <対象>` はwriteまたはリライト、`write [quick|full] <対象>` は新規作成、`score [quick|full|exp] <ファイル>` は診断として扱う（`/natural-japanese`・`$natural-japanese`・`@natural-japanese`・自然言語のいずれも同じ基準で分ける）。
 
 ## writeのmodeを選ぶ
 
