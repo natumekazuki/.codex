@@ -4,7 +4,7 @@
 
 ## 全体統括と2種類の子実行
 
-- **全体統括（`overall-coordinator`）の境界**：自身が直接行うのは、承認済み PR のマージ、リリース手順、設定や文書の小修正など、別 Worktree やコード実装を伴わず短時間に終わる単発作業に限る。機能実装、バグ修正、原因調査、別 Worktree を切る作業、まとまった調査・レビュー、時間のかかるビルドや実機・UI検証は、依頼が1件だけでも子へ任せる。統括は要件整理・専有 Workspace 準備・依頼送信までで止め、送信後は `sleep` 等でポーリングせず Turn を終えて通知で受ける。
+- **全体統括（`overall-coordinator`）の境界**：自身が直接行うのは、承認済み PR のマージ、リリース手順、設定や文書の小修正など、別 Worktree やコード実装を伴わず短時間に終わる単発作業に限る。機能実装、バグ修正、原因調査、別 Worktree を切る作業、まとまった調査・レビュー、時間のかかるビルドや実機・UI検証は、依頼が1件だけでも子へ任せる。統括はユーザー発言の根底にある思想の咀嚼・自身の担当範囲（例：対象マイルストーンの大項目全体やアプリ全体）での適用設計・専有 Workspace 準備・依頼送信までで止め、送信後は `sleep` 等でポーリングせず Turn を終えて通知で受ける。
 - **通常の親子 Session（`session.create_child`＋`session.enqueue`）**：
   - Main の `overall-coordinator`（`task-coordinator`／`executor` を作成可）と `task-coordinator`（`executor` を作成可）が使う。
   - **コード編集・ブランチ操作・Local PR 提出を伴う独立作業や並列実装**には必ずこちらを使い、1 Session につき1つの専有 `workspacePath` を割り当てる。同じ方針の継続は既存子へ `enqueue` し、独立視点のレビューや別課題は新規子へ分ける（独立判断時は会話全体ではなく合意要件と対象資料だけを渡す）。
@@ -12,7 +12,7 @@
 - **管理サブエージェント（`session.start_subagent`／`session.list_subagents`）**：
   - Main（全 Role）および通常の Auxiliary から起動でき、完了・失敗・取消の結果は他の子を待たず呼出元へ自動返却される（孫の作成は不可。追加指示は返却 `target` へ `session.enqueue`）。
   - **呼出元と同じ `workspacePath` を共有する**ため、親や他の子と並行するファイル編集・ブランチ切替には使わない。**同一 Workspace での読み取り専用の並列調査・ログ分析・独立視点レビュー**（Codex なら `codexSandboxMode: "read-only"`、他 Provider も読み取り限定指示または `safety-focused`）、または呼出元が編集しない単発補助に絞って使う。
-- **並列実装の責務分離**：複数担当へ実装を分けるときは、共通部品の提供元と利用側を親が事前に分け、統合版で共通実装が使われていることを確認する。
+- **Sessionごとの担当スコープと思想・共通部品の整合**：思想を適用する範囲はその Session の担当範囲に一致させる（全体改修ならアプリ全体、マイルストーン統括なら追加・改修する機能の大項目全体、配下の子なら任された個別機能の全域）。統括は例示を局所パッチ仕様へ矮小化して「他は触るな」と縛るのではなく、根底の思想と各子の担当範囲を明確に渡す。複数担当へ実装を分けるときは、共通部品の提供元・利用側およびリポジトリの設計思想文書の更新担当を親が事前に分け、競合を防ぎつつ統合版で全体が一貫していることを確認する。
 
 ## 選定ポリシー・実行権限・実行中の対話
 
@@ -20,7 +20,7 @@
 - **実行権限の明示指定（非継承）**：`create_child` と `start_subagent` は親の実行権限を継承しないため、カタログと Selection Policy に従い `approvalMode`（Codex 宛は `codexSandboxMode` と必要に応じ `codexReviewer` も）を明示指定する。`enqueue` は宛先の保存済み権限を使う（アプリの `Force Auto Run And Full Access` が有効な間は Turn 開始時にそちらが優先される）。
 - **失敗時と結果不明時の扱い**：Selection Policy は選定の判断材料であり、子作成を止める追加承認条件ではない。指定または選定した Provider・Model で失敗したら別モデルへ無断切替せず失敗の事実をそのまま返す。`enqueue` の結果が不明（`effect: unknown`）なときは同じ `requestId` で `session.get_receipt` を照会し、新しいキーで自動再送しない。
 - **実行中の質問と正式相談**：直接の子や自分が呼んだ Subagent が出した実行中の質問は `session.list_live_requests` で確認し、`responder` が `agent-or-user` で親が判断できるものは `session.answer_live_request` で回答できる（手動承認・秘密入力・URL操作は GUI ユーザー専用）。判断を仰ぐ正式な相談は `session.coordination_create`（`deliver: true`）を使い、親が決められなければ `session.coordination_escalate` でユーザーへ引き継ぐ。
-- **待機入力と固定指示**：`WithMate Turn Context` の通知があるときだけ `session.get_turn_context`／`session.collect_turn_input` を読む。継続前提や必須ゴールが変わったときだけ自 Session の `session.set_instructions`（次 Turn から反映）を更新する。
+- **待機入力と固定指示**：`WithMate Turn Context` の通知があるときだけ `session.get_turn_context`／`session.collect_turn_input` を読む。長期マイルストーン等で継続前提・必須ゴール・横断的な設計思想が定まったときは必要に応じ自 Session の `session.set_instructions`（次 Turn から反映）も更新しつつ、アプリ全体で恒久的に持ち続ける思想は必ず対象リポジトリの正本文書へ蓄積する。
 
 ## 作業領域（Worktree）と記録フォルダー
 
