@@ -1,6 +1,6 @@
 # Codex 個人設定（WithMate用）
 
-`natumekazuki/.codex` は、WithMate から利用する Codex 向けの共通作業規約・用途別ガイド・Skill・設定例の配布元（および4プロバイダー共通ルールの正本）である。すべての作業は WithMate 上で行う前提とし、Codex 単体 CLI・デスクトップアプリや内蔵サブエージェントは使用しない。作業時の常時入口は [AGENTS.md](AGENTS.md)。
+`natumekazuki/.codex` は、WithMate から利用する Codex 向けの共通作業規約・用途別ガイド・Skill・設定例の配布元（および4プロバイダー共通ルールの正本）である。すべての作業は WithMate 上で行う前提とし、Codex 単体 CLI・デスクトップアプリや内蔵のサブエージェント・スケジュール機能は使用しない。作業時の常時入口は [AGENTS.md](AGENTS.md)。
 
 ## 構成
 
