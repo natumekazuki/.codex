@@ -1,6 +1,6 @@
 # WithMateの運用原則
 
-ツール仕様・引数・認可境界の正本は、実行時に供給される WithMate のシステムプロンプトと MCP 契約（`session.*`／`glossary.*`）である。Provider 側の MCP ツール宣言に一部操作が表示されない場合は、同じ Session binding 環境で動く同梱 CLI（`withmate-session <command> --stdin`、`withmate-glossary`、`withmate-session schema`）を使う。各 Provider 内蔵のサブエージェント・ワークフロー機能は一切使わない。
+ツール仕様・引数・認可境界の正本は、実行時に供給される WithMate のシステムプロンプトと MCP 契約（`session.*`／`glossary.*`）である。Provider 側の MCP ツール宣言に一部操作が表示されない場合は、同じ Session binding 環境で動く同梱 CLI（`withmate-session <command> --stdin`、`withmate-glossary`、`withmate-session schema`）を使う。各 Provider 内蔵のサブエージェント・ワークフロー・スケジュール（タイマー／Cron）機能は一切使わない。
 
 ## 全体統括と2種類の子実行
 
@@ -21,6 +21,7 @@
 - **失敗時と結果不明時の扱い**：Selection Policy は選定の判断材料であり、子作成を止める追加承認条件ではない。指定または選定した Provider・Model で失敗したら別モデルへ無断切替せず失敗の事実をそのまま返す。`enqueue` の結果が不明（`effect: unknown`）なときは同じ `requestId` で `session.get_receipt` を照会し、新しいキーで自動再送しない。
 - **実行中の質問と正式相談**：直接の子や自分が呼んだ Subagent が出した実行中の質問は `session.list_live_requests` で確認し、`responder` が `agent-or-user` で親が判断できるものは `session.answer_live_request` で回答できる（手動承認・秘密入力・URL操作は GUI ユーザー専用）。判断を仰ぐ正式な相談は `session.coordination_create`（`deliver: true`）を使い、親が決められなければ `session.coordination_escalate` でユーザーへ引き継ぐ。
 - **待機入力と Session `Instructions`（方針専用・作業メモ禁止）**：`WithMate Turn Context` の通知があるときだけ `session.get_turn_context`／`session.collect_turn_input` を読む。`session.set_instructions`（次 Turn から反映）はその Session を通して今後の作業判断に継続して効かせる**方針・考え方・判断基準**だけを注入する枠であり、個別タスクの進捗・ToDo・残件・ブランチや PR／Issue 番号・一時的な調査結果などの**作業メモは一切入れない**（作業メモが必要なときは下の `SessionFolder`／`Crew Folder` にファイルとして置く）。自身に注入されている `Instructions` に完了済みタスクの前提や役目を終えた条件が残っていたら放置せず `session.set_instructions` で全文を見直して削り、継続すべき固有の方針がなくなれば空文字（`""`）でクリアする（`session.get_instructions` は更新・整理が必要なときだけ読み、毎 Turn 機械的に呼ばない）。
+- **Session の予約実行（`session.schedule_*`）**：遅延実行や定期実行が必要なときは Provider 内蔵の `schedule`／`Cron*` や `sleep` を使わず WithMate の `session.schedule_*` を使う（対象境界・UTC評価・将来分のみの取消や一時停止等は MCP／CLI 契約に従う）。子 Session や CI 等の通知待ちポーリング目的で数分後の自己予約を自作せず、継続的に Turn と利用枠を消費する予約（特に繰り返し Cron）の登録・変更はユーザーの依頼または明示合意があるときだけ行う（ユーザーのローカル時刻指定は端末のタイムゾーンから UTC へ換算して登録する）。
 
 ## 作業領域（Worktree）と記録フォルダー
 
