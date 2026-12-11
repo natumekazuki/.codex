@@ -32,6 +32,6 @@
 ## Local PR・ローカルCI・Glossary
 
 - **下流同期（追従）**：統合済みのベース／親ブランチの最新を自分の専有作業ブランチへ取り込むだけなら、PR を作らず通常の `git merge`（fast-forward を含む）でよい。
-- **他ブランチへの統合**：自分の変更を `main`／`master` へ統合するときは、リモートがあれば GitHub PR を使う。リモートがない場合と、親の統合ブランチや別担当ブランチなどそれ以外の宛先へ統合する場合は WithMate Local PR（`session.pr_create`／`pr_submit`、別リポジトリは `repositoryPath` 指定）で提出し、現在の提出コミットと統合先コミットの組に対する GUI 承認後に `session.pr_merge` で統合する（直接の Git マージで迂回しない）。
+- **他ブランチへの統合**：自分の変更を `main`／`master` へ統合するときは、リモートがあれば GitHub PR を使う。リモートがない場合と、親の統合ブランチや別担当ブランチなどそれ以外の宛先へ統合する場合は WithMate Local PR（`session.pr_create`／`pr_submit`、別リポジトリは `repositoryPath` 指定）で提出し、現在の提出コミットと統合先コミットの組に対する GUI 承認後に `session.pr_merge` で統合する（直接の Git マージで迂回しない）。再提出（`pr_submit`）時も PR の `description` はつねに統合先ブランチとの全体差分に対する説明と最新証跡を保ち（版ごとの変更履歴や指摘対応メモは `session.pr_comment` に書く）、差分確認・レビュー（`session.pr_diff`）もマージベースとの全体差分（`mode: "full"`）を原則とする（`mode: "previous"` は直前指摘の反映箇所を補助確認するときだけ使う）。
 - **ローカルCI**：対象リポジトリでホスト CI が許可されており提出コミットに `.withmate/ci.yml` がある場合は、`session.pr_ci_status`／`pr_ci_run`／`pr_ci_log` で検証を実行・確認できる（CI 許可と PR 承認は別であり、どちらも GUI ユーザーのみが変更できる）。
 - **Glossary**：`glossary.list_targets` で許可された primary checkout を確認して扱う。通常作業での参照・検索・検証・作成・誤り修正（実装や合意済み契約との不一致・古い定義の訂正）は継続許可がある。削除（`glossary.delete`）だけは対象 entry と revision ごとにユーザーの明示承認を得る。
