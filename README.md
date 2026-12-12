@@ -1,6 +1,6 @@
 # Codex 個人設定（WithMate用）
 
-`natumekazuki/.codex` は、WithMate から利用する Codex 向けの共通作業規約・用途別ガイド・Skill・設定例の配布元（および4プロバイダー共通ルールの正本）である。すべての作業は WithMate 上で行う前提とし、Codex 単体 CLI・デスクトップアプリや内蔵のサブエージェント・スケジュール機能は使用しない。作業時の常時入口は [AGENTS.md](AGENTS.md)。
+`natumekazuki/.codex` は、WithMate で使う共通作業規約の正本と、Codex 固有の設定例・モデル指示・Hook を管理するリポジトリである。作業時の入口は [AGENTS.md](AGENTS.md)。Codex 単体 CLI・デスクトップアプリを作業環境には使わない。
 
 ## 構成
 
@@ -17,9 +17,9 @@
 - `vMAJOR.MINOR.PATCH` タグが指すコミットを配布版とし、維持対象は各タグのリリースノートで明示した契約と配布 Skill 名・配置入口とする。破壊的な契約変更は major、互換な変更は minor／patch を上げ、[一覧](docs/releases/README.md) と版別ノートおよび GitHub Release を揃える。
 - `.gitignore` は許可リスト方式とし、実設定（`config.toml`）・認証・履歴・DB・ローカル生成物は追跡しない。新規配布物を足すときは `.gitignore` で対象のみ許可し、`git check-ignore -v --no-index -- <path>` と `git ls-files -z | git check-ignore -z --no-index --stdin` で誤除外がないことを確認する。
 
-## 4プロバイダーリポジトリの一致原則
+## プロバイダー共通の規約と固有の設定
 
-共通ルール・用途別ガイド・テンプレート・共通 Skill は本リポジトリ（`.codex`）を正本とし、`.claude`・`opencode`・`.antigravity` の4リポジトリで**プロバイダー固有の差異（入口ファイル名・ホームパス・設定ファイル形式・Skill frontmatter の自動起動制御キー・hook 仕様）以外の全ドキュメントを完全一致**に保つ。認証・実設定・WithMate 供給の一時接続情報や managed Skill は同期しない。
+Codex・Claude・OpenCode・Gemini で共通に使う作業規約・用途別ガイド・テンプレート・共通 Skill は、本リポジトリ（`.codex`）を正本とし、各プロバイダーで共通部分の内容を一致させる。入口ファイル名・ホームパス・設定形式・Skill frontmatter の自動起動制御キー・Hook・モデル指示などは、各プロバイダーの契約に合わせる。認証・実設定・WithMate が供給する一時接続情報・managed Skill は同期しない。
 
 ## WithMateでの配置と設定
 
