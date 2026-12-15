@@ -163,6 +163,7 @@ def audit_tests(root, env=None):
     for name in ("collect_session_evidence.py", "audit_history.py"):
         path = root / AUDIT / name
         compile(path.read_bytes(), str(path), "exec")
+    env = {**(os.environ if env is None else env), "PYTHONDONTWRITEBYTECODE": "1"}
     subprocess.run([
         sys.executable, "-X", "utf8", "-B", "-m", "unittest",
         AUDIT + "test_collect_session_evidence.py", AUDIT + "test_audit_history.py",
