@@ -22,6 +22,8 @@ SPEC.loader.exec_module(HISTORY)
 
 
 class AuditHistoryTests(unittest.TestCase):
+    """Exercise audit history persistence and its CLI contract."""
+
     def setUp(self) -> None:
         self.tempdir = tempfile.TemporaryDirectory()
         self.root = Path(self.tempdir.name)
@@ -541,15 +543,20 @@ class AuditHistoryTests(unittest.TestCase):
         finally:
             connection.close()
 
-    def test_cli_lookup_accepts_utf8_json_and_returns_json(self) -> None:
-        request = self.target_request()
-
-        completed = subprocess.run(
-            [sys.executable, str(SCRIPT), "lookup", "--database", str(self.database)],
-            input=json.dumps(request, ensure_ascii=False).encode("utf-8"),
+    def run_lookup_process(self, data: bytes) -> subprocess.CompletedProcess[bytes]:
+        """Run the history lookup CLI with the supplied request bytes."""
+        return subprocess.run(
+            [sys.executable, "-B", str(SCRIPT), "lookup", "--database", str(self.database)],
+            input=data,
             capture_output=True,
             check=False,
         )
+
+    def test_cli_lookup_accepts_utf8_json_and_returns_json(self) -> None:
+        """The CLI accepts UTF-8 requests and returns the lookup result as JSON."""
+        request = self.target_request()
+
+        completed = self.run_lookup_process(json.dumps(request, ensure_ascii=False).encode("utf-8"))
 
         self.assertEqual(completed.returncode, 0, completed.stderr.decode("utf-8"))
         output = json.loads(completed.stdout.decode("utf-8"))
@@ -557,25 +564,17 @@ class AuditHistoryTests(unittest.TestCase):
         self.assertFalse(output["history_available"])
 
     def test_cli_invalid_utf8_is_a_bounded_error(self) -> None:
-        completed = subprocess.run(
-            [sys.executable, str(SCRIPT), "lookup", "--database", str(self.database)],
-            input=b"\xff",
-            capture_output=True,
-            check=False,
-        )
+        """The CLI reports invalid UTF-8 without exposing a traceback."""
+        completed = self.run_lookup_process(b"\xff")
 
         self.assertEqual(completed.returncode, 2)
         self.assertIn(b"error:", completed.stderr)
         self.assertNotIn(b"Traceback", completed.stderr)
 
     def test_cli_invalid_interval_is_a_bounded_error_without_mutation(self) -> None:
+        """The CLI rejects invalid intervals without creating a database."""
         request = {**self.target_request(), "start": "not-a-date"}
-        completed = subprocess.run(
-            [sys.executable, str(SCRIPT), "lookup", "--database", str(self.database)],
-            input=json.dumps(request, ensure_ascii=False).encode("utf-8"),
-            capture_output=True,
-            check=False,
-        )
+        completed = self.run_lookup_process(json.dumps(request, ensure_ascii=False).encode("utf-8"))
 
         self.assertEqual(completed.returncode, 2)
         self.assertIn(b"error:", completed.stderr)
