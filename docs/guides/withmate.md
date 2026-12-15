@@ -43,7 +43,7 @@
 
 - `repositoryId` は `session.repository_list` で固定 ID を確認し、パスから推測しない。連結 Worktree は同じ ID、別の clone は別 ID として扱う。登録（`session.repository_register`）と登録先変更（`session.repository_move`）はユーザーの明示依頼に限る。移動後は既存 ID の登録先を変更する。この操作はファイルの移動や別 ID との履歴統合を行わない。
 - 新規 Worktree を作る前に `session.resolve_worktree` で既存（`existing`）と計画先（`planned`）を区別する。`unconfigured` のときに SessionFolder／Crew Folder で代用せず、他 Session の領域は無断編集しない。
-- **回収条件**：この案件専用に新規作成した Worktree とローカル作業ブランチだけを対象とする。回収直前に絶対パス・Git 登録・ブランチ・先端コミットを照合し、その先端まで統合済みであること、未保存・未コミットの変更や未追跡・無視対象（ignored）のファイルを含む残存物がないこと、使用中でも再利用予定でもなく、ロックがなく、強制操作が不要なことをすべて確認する。条件を満たさない場合や不明な場合は対象を残し、必要な判断だけを相談する。既存・共有領域の削除、実データや残存物の破棄、リモートブランチの削除、強制操作には適用しない。
+- **回収条件**：対象は、統合した変更のために新規作成した専用の Worktree とローカル作業ブランチに限る。回収直前に絶対パス・Git 登録・ブランチ・先端コミットを照合し、その先端まで統合済みであること、未保存・未コミットの変更や未追跡・無視対象（ignored）のファイルを含む残存物がないこと、使用中でも再利用予定でもなく、ロックがなく、強制操作が不要なことをすべて確認する。条件を満たさない場合や不明な場合は対象を残し、必要な判断だけを相談する。既存・共有領域の削除、実データや残存物の破棄、リモートブランチの削除、強制操作には適用しない。
 - **回収と確認**：通常の `git worktree remove` と `git branch -d` で回収し、`session.add_directory` で追加した対象の登録も `session.remove_directory` で解除する。パス・登録・ローカル作業ブランチの消失と統合先の状態を確認する。待機中・未統合の領域は消さず、孤立した Session／Crew フォルダーの削除は GUI の Storage Maintenance に任せる。
 - Turn や Compaction をまたぐ**作業メモ・進行整理・一時的な調査記録**および自 Session 用の[レビュー記録](../../templates/review.md)は自 Session 限りなら `SessionFolder`、親子・他 Session と共有するなら `Crew Folder` にファイルとして置き、Session の `Instructions` やリポジトリへ混ぜない。共有資料を更新して他 Session の判断が変わるときは通常送信で `@絶対パス` を添えて届ける。
 
