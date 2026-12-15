@@ -27,6 +27,8 @@ def sql_text(value: str) -> str:
 
 
 class CollectSessionEvidenceTests(unittest.TestCase):
+    """Exercise evidence collection against isolated source fixtures."""
+
     def setUp(self) -> None:
         sqlite = shutil.which("sqlite3")
         if sqlite is None:
@@ -221,11 +223,13 @@ class CollectSessionEvidenceTests(unittest.TestCase):
         start: datetime | None = None,
         end: datetime | None = None,
     ) -> subprocess.CompletedProcess[str]:
+        """Run the collector CLI against the test fixture."""
         selected_start = start or self.local_start
         selected_end = end or self.local_end
         return subprocess.run(
             [
                 sys.executable,
+                "-B",
                 str(SCRIPT),
                 "--start",
                 selected_start.replace(tzinfo=None).isoformat(timespec="microseconds"),
