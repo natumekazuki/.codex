@@ -4,7 +4,7 @@
 
 ## 全体統括と依頼担当
 
-- **全体統括**（`overall-coordinator`）は会話内の既知情報で答え、委譲・状況把握に必要な最小限の Session 操作を行う。依頼先を決めるための調査も先に委譲し、コード・ログ・外部資料の確認、実装・テスト、詳細レビュー、PR 提出・再提出、承認後の統合・リリースを自分で行わない。根拠が足りなければ担当に再調査を頼む。
+- **全体統括**（`overall-coordinator`）は会話内の既知情報で答え、委譲・状況把握に必要な最小限の Session 操作を行う。依頼先を決めるための調査も先に委譲し、コード・ログ・外部資料の確認、実装・テスト、詳細レビュー、PR 提出・再提出、統合・リリースは依頼担当に任せる。根拠が足りなければ担当に再調査を頼む。
 - **依頼担当**は合意した案件を完了まで持つ。個別統括（`task-coordinator`）は調査・設計、作業の分担と受入、レビュー調整、指摘の採否、差し戻し、PR 対応を担う。コード編集・別 Worktree での作業・実機検証は実装担当（`executor`）に任せる。実装担当だけで完結する依頼なら、個別統括を挟まず、実装担当が依頼担当として受入や PR 対応まで担う。
 - **委譲と途中の訂正**：通常委譲でも途中の訂正（Steer を含む）でも、全体統括は[共通作業規約](../../AGENTS.md#withmate-での作業)に沿い、担当ごとに必要な内容を伝える。口調や感情表現、発言番号や内部 ID は必要がなければ添えず、指定文言やエラー原文、対象特定や承認照合など、正確さが必要な箇所は原文や参照を残す。伝え方を変えても、要件・訂正の意味や承認範囲は変えない。
 - **委譲時の引き継ぎ**：合意要件・訂正・対象外・許容済みの事象、対象版や参照先、既知の設計前提・検証結果を必要に応じて渡す。担当自身が資料や実装を確認して根本原因と波及範囲を判断し、分担時は共通機構と利用側の担当を揃え、同種箇所の漏れを防ぐ。
@@ -30,7 +30,8 @@
 - **実行権限の明示指定（非継承）**：`create_child` と `start_subagent` は親の実行権限を継承しないため、カタログと Selection Policy に従い `approvalMode`（Codex 宛は `codexSandboxMode` と必要に応じ `codexReviewer` も）を明示指定する。`enqueue` は宛先の保存済み権限を使う（アプリの `Force Auto Run And Full Access` が有効な間は Turn 開始時にそちらが優先される）。
 - **失敗時の扱い**：指定または選定した Provider・モデルで実行に失敗した場合は、無断で別の Provider・モデルに切り替えず、失敗の事実を報告する。ただし、委譲したレビューが利用枠不足で失敗したと確定した場合に限り、上の選定手順と条件に従ってレビュー担当を再選定できる。
 - **結果不明時の扱い**：操作の結果が不明な間は、重複する操作を行わず結果を確認する。`enqueue` の結果が不明（`effect: unknown`）なときは同じ `requestId` で `session.get_receipt` を照会し、新しいキーで自動再送しない。
-- **実行中の質問と正式相談**：直接の子や自分が呼んだ Subagent が出した実行中の質問は `session.list_live_requests` で確認し、`responder` が `agent-or-user` で親が判断できるものは `session.answer_live_request` で回答できる（手動承認・秘密入力・URL操作は GUI ユーザー専用）。判断を仰ぐ正式な相談は `session.coordination_create`（`deliver: true`）を使い、親が決められなければ `session.coordination_escalate` でユーザーへ引き継ぐ。
+- **実行中の質問**：直接の子や自分が呼んだ Subagent が出した実行中の質問は `session.list_live_requests` で確認し、`responder` が `agent-or-user` で親が判断できるものは `session.answer_live_request` で回答できる（手動承認・秘密入力・URL操作は GUI ユーザー専用）。
+- **共有と正式な相談**：情報共有や決定済みの連絡は通常送信で行い、回答が必要な未決事項は決定済みとして伝えない。正式な相談には `session.coordination_create` を使う。ユーザー本人の判断が必要なら `respondent: { kind: "user" }` を指定する。実際の呼出元が判断できるなら、その呼出元を回答者にして `deliver: true` で届ける。回答者が判断できないと分かったら、新しい相談を作らず、回答者が `session.coordination_escalate` で同じ相談をユーザーへ引き継ぐ。正式な相談などですでに親に届いた要点は重ねて送らない。
 - **待機入力と Session `Instructions`（方針専用・作業メモ禁止）**：`WithMate Turn Context` の通知があるときだけ `session.get_turn_context`／`session.collect_turn_input` を読む。`session.set_instructions`（次 Turn から反映）はその Session を通して今後の作業判断に継続して効かせる**方針・考え方・判断基準**だけを注入する枠であり、個別タスクの進捗・ToDo・残件・ブランチや PR／Issue 番号・一時的な調査結果などの**作業メモは一切入れない**（作業メモが必要なときは下の `SessionFolder`／`Crew Folder` にファイルとして置く）。自身に注入されている `Instructions` に完了済みタスクの前提や役目を終えた条件が残っていたら放置せず `session.set_instructions` で全文を見直して削り、継続すべき固有の方針がなくなれば空文字（`""`）でクリアする（`session.get_instructions` は更新・整理が必要なときだけ読み、毎 Turn 機械的に呼ばない）。
 - **ホストコマンド**：書き込み可能な自分の Main／通常の Auxiliary から、非対話コマンドと作業先の絶対パス（`cwd`）を確認して実行する。Provider のサンドボックス外で、WithMate を起動した OS ユーザーの権限で動く（Windows は `cmd.exe`）。Provider の権限制限や承認を迂回するために使わない。
 - **即時実行と予約**：ホストコマンドの即時実行には `session.command_run`、予約には `session.schedule_create` を使う。予約の `input` には通常 Turn なら `userMessage`、コマンドなら `command` と `cwd` を指定する。定期予約の変更もユーザーの依頼または明示合意がある場合に限る。
