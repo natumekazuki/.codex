@@ -33,7 +33,7 @@ Codex・Claude・OpenCode・Gemini で共通に使う作業規約・用途別ガ
 
 ## WithMateでの配置と設定
 
-配置先は OS ユーザーホーム直下の `~/.codex/`。
+配置先は OS ユーザーホーム直下の `~/.codex/`。WithMate の運用手順は `v10.0.0-preview.1` の契約を前提とする。
 
 - `AGENTS.md`、`docs/guides/`、`templates/`、`skills/`、`hooks.json`、`hooks/` を同じ相対配置で揃える。
 - `config.toml` には [config.example.toml](config.example.toml) から必要な項目を取り込み、`[features]` の `multi_agent = false` で Codex 内蔵サブエージェントを無効化する。モデル・Depth・Speed の選定は WithMate の `Selection Policy` と実カタログで行い、Session／Glossary MCP も WithMate が Turn ごとに供給する（URL や短命トークンを `config.toml` へ永続化しない）。
