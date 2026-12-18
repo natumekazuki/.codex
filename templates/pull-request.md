@@ -1,6 +1,6 @@
 # PR本文のひな形
 
-以下は[PR 本文の基準](../docs/guides/development.md#pr本文と統合リリース)に沿った実装版の記入例であり、固定の書式ではない。条件共有版は[WithMate 運用原則](../docs/guides/withmate.md#local-prローカルciglossary)に従う。
+以下は[PR 本文の基準](../docs/guides/development.md#pr本文と統合リリース)に沿った実装版の記入例であり、固定の書式ではない。独立レビューの要否と理由、指摘対応と受入結論は本文ではなく[該当版のコメント](review.md)に残す。条件共有版は[WithMate 運用原則](../docs/guides/withmate.md#local-prローカルciglossary)に従う。
 
 ## 変更を伝える
 
