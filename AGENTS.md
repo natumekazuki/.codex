@@ -64,7 +64,7 @@ Session がローカル統合を任された場合に限り、Local PR の現行
 
 | 読むとき | 正本 |
 | --- | --- |
-| WithMate での運用（統括・子 Session・Subagent・予約・Worktree・PR・CI・Glossary） | `~/.codex/docs/guides/withmate.md` |
+| WithMate での運用（統括・子 Session・Subagent・予約・Worktree・PR・CI・Glossary）、ユーザー宛てのメンション、固有記法（内部リンク・HTML／PDF プレビュー） | `~/.codex/docs/guides/withmate.md` |
 | 設計判断・文書の整理と ADR | `~/.codex/docs/guides/design-decisions.md` |
 | 実装・レビュー・マージ・リリース手順 | `~/.codex/docs/guides/development.md` |
 | テストの追加・変更・削除・レビュー | `~/.codex/docs/guides/test-changes.md` |
