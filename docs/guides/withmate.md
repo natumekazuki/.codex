@@ -12,14 +12,14 @@
 
 ## WithMate 固有記法
 
-内部リンクは WithMate が返す `markdownLink` を優先し、`ID` には保存済みの対象の ID を使う。
+内部リンクは WithMate が返す `markdownLink` を優先し、表の `ID` は保存済みの対象の ID を指す。相談と予約は ID だけでは開けないため、URL を組み立てず、個別照会で得たリンクをそのまま使う。
 
 | 対象 | 記法 |
 | --- | --- |
 | Session | `[会話名](withmate://open/session/ID)` |
 | Local PR | `[PR タイトル](withmate://open/local-pr/ID)` |
-| 相談 | `[相談名](withmate://open/coordination/ID)` |
-| 予約 | `[予約名](withmate://open/schedule/ID)` |
+| 相談 | `coordination_get` が返す `markdownLink` |
+| 予約 | `schedule_get` が返す `markdownLink` |
 | ローカルの HTML・PDF プレビュー | `:withmate-preview{path="絶対パス"}` を単独行に書く |
 
 チャット内で見せると分かりやすい場合にプレビューを使い、その他のファイルは通常の Markdown リンクで示す。
